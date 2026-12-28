@@ -5,14 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../morse/morse_alphabet.dart';
 import 'practice_words.dart';
 
-enum PracticeLevel {
-  letters('Letters'),
-  words('Words');
-
-  const PracticeLevel(this.label);
-
-  final String label;
-}
+enum PracticeLevel { letters, words }
 
 enum PracticeResult { mistake, solved, milestone }
 

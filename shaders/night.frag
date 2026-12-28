@@ -10,11 +10,12 @@ uniform float uSceneScale;
 uniform float uSeconds;
 uniform vec2 uLamp;
 uniform float uHorizon;
+uniform float uShore;         // waterline of the island, below the horizon
 uniform vec2 uBeam;          // angle, strength
 uniform vec2 uSkySize;
 uniform vec4 uBurst;         // x, y, strength, unused
 uniform vec4 uBurstColor;
-uniform vec4 uLights[5];     // x, waterline, strength, width
+uniform vec4 uLights[6];     // x, waterline, strength, width
 uniform sampler2D uSky;
 
 out vec4 fragColor;
@@ -24,10 +25,12 @@ const vec3 kLampColor = vec3(1.0, 0.78, 0.42);
 // pow() is undefined for a negative base, so squares are multiplied out.
 float squared(float x) { return x * x; }
 
+// Small factors keep it stable: phone chips round large products differently,
+// and then neighbouring noise cells no longer meet.
 float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
 }
 
 float noise(vec2 p) {
@@ -40,9 +43,12 @@ float noise(vec2 p) {
 
 float swell(vec2 p) {
   float t = uSeconds;
-  return 0.55 * noise(p + vec2(t * 0.35, t * 0.5))
-       + 0.30 * noise(p * 2.1 + vec2(-t * 0.55, t * 0.7))
-       + 0.15 * noise(p * 4.6 + vec2(t * 0.8, t * 1.2));
+  // Each layer is turned, so that the noise grid does not show as blocks.
+  vec2 turned = mat2(0.97, 0.24, -0.24, 0.97) * p;
+  vec2 turnedBack = mat2(0.98, -0.20, 0.20, 0.98) * p;
+  return 0.50 * noise(turnedBack + vec2(t * 0.35, t * 0.5))
+       + 0.32 * noise(turned * 2.1 + vec2(-t * 0.55, t * 0.7))
+       + 0.18 * noise(turnedBack * 4.6 + vec2(t * 0.8, t * 1.2));
 }
 
 vec3 skyAt(vec2 screen, float horizonY) {
@@ -87,13 +93,13 @@ float reflection(vec2 p, float lightX, float waterline, float width, float slope
   float spread = width * (0.35 + below * 0.030) + 1.0;
   float offset = p.x - lightX + slope * (6.0 + below * 1.1);
   float column = exp(-squared(offset / spread));
-  return column * (0.22 + 1.5 * glint) * exp(-below / (26.0 + width * 3.2));
+  return column * (0.22 + 1.5 * glint) * exp(-below / (40.0 + width * 4.0));
 }
 
 vec3 seaAt(vec2 p, float horizonY) {
   float below = p.y - uHorizon;
-  float perspective = 120.0 / (below + 6.0);
-  vec2 water = vec2((p.x - uLamp.x) * perspective * 0.032, perspective * 3.4);
+  float perspective = 420.0 / (below + 40.0);
+  vec2 water = vec2((p.x - uLamp.x) * perspective * 0.020, perspective * 5.5);
   float detail = smoothstep(0.5, 9.0, below);
   float height = swell(water);
   float slope = (swell(water + vec2(0.18, 0.0)) - height) * 5.0 * detail;
@@ -102,18 +108,19 @@ vec3 seaAt(vec2 p, float horizonY) {
 
   vec2 mirrored = vec2(p.x + slope * 16.0, uHorizon - 4.0 - below * 1.9 - abs(facing) * 34.0);
   vec3 mirroredSky = skyAt(mirrored * uSceneScale + uSceneOrigin, horizonY);
-  float nearness = clamp(below / 84.0, 0.0, 1.0);
+  float nearness = clamp(below / 170.0, 0.0, 1.0);
   vec3 deep = mix(vec3(0.060, 0.115, 0.215), vec3(0.010, 0.024, 0.060), pow(nearness, 0.65));
   vec3 color = mix(deep, mirroredSky, mix(0.62, 0.20, nearness));
   color += vec3(0.16, 0.24, 0.38) * max(facing, 0.0) * mix(0.30, 0.55, nearness);
   color *= 0.86 + 0.34 * height;
 
-  float islandShade = exp(-squared(squared((p.x - uLamp.x) / 74.0))) * exp(-below / 17.0);
+  float belowShore = max(p.y - uShore, 0.0);
+  float islandShade = exp(-squared(squared((p.x - uLamp.x) / 82.0))) * exp(-belowShore / 17.0);
   color *= 1.0 - 0.62 * islandShade;
 
-  float lean = cos(uBeam.x) * below * 0.85;
-  color += kLampColor * uBeam.y * 0.95 * reflection(p, uLamp.x + lean, uHorizon + 3.0, 13.0, slope, glint);
-  for (int i = 0; i < 5; i++) {
+  float lean = cos(uBeam.x) * belowShore * 0.85;
+  color += kLampColor * uBeam.y * 0.95 * reflection(p, uLamp.x + lean, uShore + 3.0, 13.0, slope, glint);
+  for (int i = 0; i < 6; i++) {
     vec4 light = uLights[i];
     color += kLampColor * light.z * reflection(p, light.x, light.y, light.w, slope, glint);
   }

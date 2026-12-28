@@ -23,6 +23,8 @@
 
 - **Never call `pow()` with a base that can be negative.** The result is undefined in GLSL: the
   beam covered only one side and gold light flooded the sea. Use `squared(x)`.
+- **Keep factors in `hash()` small.** Large products round differently on the phone chip, and
+  the sea got blocks and scratches that did not show on the PC. Check shader changes on the phone.
 - Do not vary brightness per grid cell. It shows as square blocks in the bright nebula.
   Use smooth noise.
 

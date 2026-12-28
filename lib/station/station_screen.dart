@@ -15,15 +15,21 @@ import 'output_buttons.dart';
 import 'text_tab.dart';
 
 const _widestControls = 520.0;
-const _controlsHeight = 196.0;
+const _controlsHeight = 168.0;
 
 enum StationMode {
-  free('Free'),
-  practice('Practice');
+  free('Free', null),
+  letters('Letters', PracticeLevel.letters),
+  words('Words', PracticeLevel.words);
 
-  const StationMode(this.label);
+  const StationMode(this.label, this.practiceLevel);
 
   final String label;
+
+  /// What to practise, or null when nothing is asked.
+  final PracticeLevel? practiceLevel;
+
+  bool get isPractice => practiceLevel != null;
 }
 
 /// The one screen of the app: controls on top, the lighthouse scene below.
@@ -81,11 +87,10 @@ class _StationScreenState extends State<StationScreen> {
   }
 
   void _receiveLetter(String? letter) {
-    switch (_mode) {
-      case StationMode.free:
-        setState(() => _message += letter ?? '?');
-      case StationMode.practice:
-        _practiceLetter(letter);
+    if (_mode.isPractice) {
+      _practiceLetter(letter);
+    } else {
+      setState(() => _message += letter ?? '?');
     }
   }
 
@@ -102,7 +107,7 @@ class _StationScreenState extends State<StationScreen> {
   }
 
   void _receiveWordEnd() {
-    if (_mode == StationMode.free) setState(() => _message += ' ');
+    if (!_mode.isPractice) setState(() => _message += ' ');
   }
 
   void _clearMessage() {
@@ -112,6 +117,10 @@ class _StationScreenState extends State<StationScreen> {
 
   void _changeMode(StationMode mode) {
     _keyer.reset();
+    final level = mode.practiceLevel;
+    if (level != null) _practice.changeLevel(level);
+    final isEnteringPractice = mode.isPractice && !_mode.isPractice;
+    if (isEnteringPractice) _fleet.startVoyage();
     setState(() => _mode = mode);
   }
 
@@ -159,11 +168,11 @@ class _StationScreenState extends State<StationScreen> {
       builder: (context, _) => LighthouseScene(
         art: widget.art,
         keyer: _keyer,
-        hintCode: _mode == StationMode.practice ? _practice.hintCode : '',
-        showsWordTimer: _mode == StationMode.free,
+        hintCode: _mode.isPractice ? _practice.hintCode : '',
+        showsWordTimer: !_mode.isPractice,
         topInset: topInset,
         clock: _sceneClock,
-        fleet: _mode == StationMode.practice ? _fleet : null,
+        fleet: _mode.isPractice ? _fleet : null,
       ),
     );
   }
@@ -172,7 +181,7 @@ class _StationScreenState extends State<StationScreen> {
     return Container(
       height: _controlsHeight,
       constraints: const BoxConstraints(maxWidth: _widestControls),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.only(left: 8, right: 8, top: 8),
       child: Column(
         children: [
           Row(
@@ -190,10 +199,9 @@ class _StationScreenState extends State<StationScreen> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: switch (_mode) {
-                StationMode.free => _buildMessagePanel(),
-                StationMode.practice => PracticePanel(session: _practice),
-              },
+              child: _mode.isPractice
+                  ? PracticePanel(session: _practice)
+                  : _buildMessagePanel(),
             ),
           ),
         ],

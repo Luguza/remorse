@@ -50,7 +50,7 @@ class MessagePanel extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: isUntouched
                       ? const Text(
-                          'Tap anywhere for a dot, hold for a dash.',
+                          'Tap or hold anywhere to key.',
                           style: TextStyle(color: textDim),
                         )
                       : SignalStrip(codes: [...sentCodes.nonNulls, keyedCode]),

@@ -3,12 +3,15 @@ import 'dart:ui';
 
 import 'constellation.dart';
 
-/// Fits the scene to the bottom of the screen, below [topInset].
+const _smallestSeaHeight = 101.0;
+const _largestSeaShare = 0.21;
+
+/// Fits the sky below [topInset]; the sea fills the rest of the screen.
 class SceneFrame {
   SceneFrame(Size screen, {required double topInset})
     : scale = min(
-        screen.width / sceneSize.width,
-        (screen.height - topInset) / sceneSize.height,
+        screen.width / sceneWidth,
+        (screen.height - topInset) / (horizonHeight + _smallestSeaHeight),
       ),
       _screen = screen,
       _topInset = topInset;
@@ -17,22 +20,18 @@ class SceneFrame {
   final double _topInset;
   final double scale;
 
-  Offset get origin => Offset(
-    (_screen.width - sceneSize.width * scale) / 2,
-    _screen.height - sceneSize.height * scale,
-  );
+  Offset get origin {
+    final highestHorizon = _screen.height * (1 - _largestSeaShare);
+    return Offset(
+      (_screen.width - sceneWidth * scale) / 2,
+      max(_topInset, highestHorizon - horizonHeight * scale),
+    );
+  }
 
   Offset toScreen(Offset scenePosition) => origin + scenePosition * scale;
 
   /// The part of the scene plane that the screen shows.
   Rect get visibleScene => (-origin / scale) & (_screen / scale);
-
-  /// The sky between the controls and the letters.
-  Rect get openSky {
-    final visible = visibleScene;
-    final top = visible.top + _topInset / scale;
-    return Rect.fromLTRB(60, top, sceneSize.width - 60, max(top, 0) + 30);
-  }
 
   /// Makes the canvas use scene positions.
   void applyTo(Canvas canvas) {
@@ -42,8 +41,10 @@ class SceneFrame {
 
   @override
   bool operator ==(Object other) =>
-      other is SceneFrame && other.scale == scale && other._screen == _screen;
+      other is SceneFrame &&
+      other._screen == _screen &&
+      other._topInset == _topInset;
 
   @override
-  int get hashCode => Object.hash(scale, _screen);
+  int get hashCode => Object.hash(_screen, _topInset);
 }

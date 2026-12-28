@@ -7,7 +7,12 @@ import '../palette.dart';
 const _riseSeconds = 0.75;
 const _launchFlashSeconds = 0.18;
 const _burstSeconds = 1.9;
+const _lowestBurstAboveDeck = 85.0;
+const _burstHeightSpread = 30.0;
+const _widestBurstOffset = 14.0;
+const _burstMargin = 48.0;
 const _sparkCount = 96;
+const _rocketTrailLength = 40;
 const _trailLength = 6;
 const _trailStepSeconds = 0.035;
 const _drag = 2.3;
@@ -22,14 +27,13 @@ const _tints = [
 
 /// A rocket that rises from a ship and bursts into falling sparks.
 class Firework {
-  Firework({
-    required this.launchedAt,
-    required this.launchSite,
-    required int seed,
-  }) : _random = Random(seed),
-       tint = _tints[seed % _tints.length] {
-    _horizontal = 0.35 + 0.45 * _random.nextDouble();
-    _vertical = 0.25 + 0.5 * _random.nextDouble();
+  Firework({required this.launchedAt, required this.deckAt, required int seed})
+    : _random = Random(seed),
+      tint = _tints[seed % _tints.length] {
+    _burstFromDeck = Offset(
+      _widestBurstOffset * (2 * _random.nextDouble() - 1),
+      -_lowestBurstAboveDeck - _burstHeightSpread * _random.nextDouble(),
+    );
     _reach = 125 + 45 * _random.nextDouble();
     for (var index = 0; index < _sparkCount; index++) {
       // Even directions on a sphere, seen from the side.
@@ -42,22 +46,26 @@ class Firework {
 
   final double launchedAt;
 
-  /// The deck of the ship at launch, for the visible part of the scene.
-  final Offset Function(Rect visible) launchSite;
+  /// The deck of the ship at a time, for the visible part of the scene.
+  final Offset Function(double seconds, Rect visible) deckAt;
   final Color tint;
   final Random _random;
   final List<Offset> _velocities = [];
-  late final double _horizontal;
-  late final double _vertical;
+  late final Offset _burstFromDeck;
   late final double _reach;
 
   bool isOverAt(double seconds) =>
       seconds > launchedAt + _riseSeconds + _burstSeconds;
 
-  Offset burstPosition(Rect openSky) => Offset(
-    openSky.left + openSky.width * _horizontal,
-    openSky.top + openSky.height * _vertical,
-  );
+  /// Right above the ship, which has sailed on while the rocket rose.
+  Offset burstPosition(Rect visible) {
+    final burst = deckAt(launchedAt + _riseSeconds, visible) + _burstFromDeck;
+    final inView = burst.dx.clamp(
+      visible.left + _burstMargin,
+      visible.right - _burstMargin,
+    );
+    return Offset(inView, burst.dy);
+  }
 
   /// Light on the surroundings, brightest at the moment of the burst.
   double brightnessAt(double seconds) {
@@ -69,15 +77,14 @@ class Firework {
     Canvas canvas,
     Image spark, {
     required double seconds,
-    required Rect openSky,
     required Rect visible,
   }) {
     final age = seconds - launchedAt;
     if (age < 0) return;
     final sprites = _SparkBatch(spark);
-    final burst = burstPosition(openSky);
+    final burst = burstPosition(visible);
     if (age < _riseSeconds) {
-      _addRocket(sprites, age, launchSite(visible), burst);
+      _addRocket(sprites, age, deckAt(launchedAt, visible), burst);
     } else {
       _addSparks(sprites, age - _riseSeconds, burst);
     }
@@ -90,17 +97,17 @@ class Firework {
       final fading = 1 - age / _launchFlashSeconds;
       sprites.add(from, 16, lampLight.withValues(alpha: fading));
     }
-    for (var step = 0; step < 14; step++) {
-      final progress = (age - step * 0.012) / _riseSeconds;
+    for (var step = 0; step < _rocketTrailLength; step++) {
+      final progress = (age - step * 0.005) / _riseSeconds;
       if (progress < 0) continue;
       final eased = 1 - pow(1 - progress, 2.2).toDouble();
-      final fading = 1 - step / 14;
+      final fading = 1 - step / _rocketTrailLength;
       sprites.add(
         Offset(
           lerpDouble(from.dx, to.dx, pow(eased, 1.7).toDouble())!,
           lerpDouble(from.dy, to.dy, eased)!,
         ),
-        3.4 * fading + 0.8,
+        3.0 * fading + 0.6,
         lampLight.withValues(alpha: 0.8 * fading),
       );
     }

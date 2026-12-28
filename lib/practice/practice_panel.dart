@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../palette.dart';
-import '../station/text_tab.dart';
 import 'practice_session.dart';
 
+/// The target, which shows its code when tapped, and the score.
 class PracticePanel extends StatelessWidget {
   const PracticePanel({super.key, required this.session});
 
@@ -15,24 +15,20 @@ class PracticePanel extends StatelessWidget {
       listenable: session,
       builder: (context, _) => Column(
         children: [
-          Row(
-            children: [
-              for (final level in PracticeLevel.values)
-                TextTab(
-                  label: level.label,
-                  isSelected: level == session.level,
-                  onTap: () => session.changeLevel(level),
-                ),
-              const Spacer(),
-              TextTab(label: 'Show code', onTap: session.showHint),
-            ],
+          Tooltip(
+            message: 'Show the code',
+            child: TextButton(
+              onPressed: session.showHint,
+              child: _TargetText(
+                target: session.target,
+                solvedCount: session.solvedCount,
+              ),
+            ),
           ),
-          _TargetText(target: session.target, solvedCount: session.solvedCount),
-          const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(session.feedback),
+              Text(session.feedback, style: const TextStyle(fontSize: 16)),
               Text(
                 'Streak ${session.streak}, best ${session.bestStreak}',
                 style: const TextStyle(color: textDim),
@@ -68,7 +64,8 @@ class _TargetText extends StatelessWidget {
         ],
       ),
       style: const TextStyle(
-        fontSize: 46,
+        color: textWhite,
+        fontSize: 60,
         height: 1.1,
         fontWeight: FontWeight.w600,
         letterSpacing: 2,

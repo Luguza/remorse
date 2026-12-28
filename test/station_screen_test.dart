@@ -87,7 +87,7 @@ void main() {
 
   testWidgets('practice mode opens', (tester) async {
     await tester.pumpWidget(_appWith());
-    await tester.tap(find.text('PRACTICE'));
+    await tester.tap(find.text('LETTERS'));
     await tester.pump();
     expect(find.text('Key the letter'), findsOneWidget);
   });

@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:dahdit/scene/passing_ships.dart';
+import 'package:dahdit/scene/ship_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _visible = Rect.fromLTWH(0, 0, 412, 540);
@@ -17,8 +18,10 @@ double _secondsAt(PassingShip ship, double x) {
 
 void main() {
   const ship = PassingShip(
+    firstType: ShipType.steamer,
     crossingSeconds: 80,
     start: 0,
+    belowHorizon: 1,
     scale: 0.5,
     sailsLeft: false,
   );
@@ -34,6 +37,11 @@ void main() {
     final hull = hullAt(islandSpan.left)!;
     expect(hull.right, islandSpan.left);
     expect(hull.right - hull.left, closeTo(ship.hullLength / 2, 0.1));
+  });
+
+  test('every crossing brings another type', () {
+    expect(ship.typeAt(0), ShipType.steamer);
+    expect(ship.typeAt(81), isNot(ShipType.steamer));
   });
 
   test('nothing is visible behind the island', () {

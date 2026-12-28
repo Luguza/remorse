@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 
 import '../palette.dart';
+import 'ship_type.dart';
 
 const _sparkSize = 64;
 
@@ -13,7 +14,8 @@ class SceneArt {
     required this.sky,
     required this.lighthouse,
     required this.boulder,
-    required this.ship,
+    required this.surf,
+    required this.ships,
     required this.spark,
   });
 
@@ -21,7 +23,10 @@ class SceneArt {
   final ui.Image sky;
   final ui.Image lighthouse;
   final ui.Image boulder;
-  final ui.Image ship;
+
+  /// Frames of breaking waves, played by `paintSurf`.
+  final ui.Image surf;
+  final Map<ShipType, ui.Image> ships;
 
   /// A soft white glow that is tinted when it is painted.
   final ui.Image spark;
@@ -33,7 +38,10 @@ class SceneArt {
       sky: await _loadImage('assets/scene/sky.webp'),
       lighthouse: await _loadImage('assets/scene/lighthouse.png'),
       boulder: await _loadImage('assets/scene/boulder.png'),
-      ship: await _loadImage('assets/scene/ship.png'),
+      surf: await _loadImage('assets/scene/surf.webp'),
+      ships: {
+        for (final type in ShipType.values) type: await _loadImage(type.asset),
+      },
       spark: await _paintSpark(),
     );
   }

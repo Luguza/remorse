@@ -4,23 +4,28 @@ import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 
 import '../morse/morse_alphabet.dart';
+import 'constellation.dart';
 import 'fireworks.dart';
+import 'ship_type.dart';
 
-const boulderPosition = Offset(320, 461);
-const boulderSpan = (left: 305.0, right: 335.0);
+/// On the left, because the right thumb covers the other side while keying.
+const boulderPosition = Offset(84, shoreHeight + 15);
+const boulderSpan = (left: 64.0, right: 104.0);
 
-const _seaLane = 460.0;
-const _arrivalX = 392.0;
-const _closestDriftX = 362.0;
-const _impactX = 343.0;
-const _lanePastBoulder = 476.0;
+const _seaLane = shoreHeight + 14;
+const _arrivalX = 13.0;
+const _closestDriftX = 36.0;
+const _impactX = 56.0;
+const _lanePastBoulder = shoreHeight + 36;
 const _sceneMargin = 40.0;
 
-const _arrivalSeconds = 2.2;
+const _firstShipDelay = 2.0;
+const _arrivalSeconds = 6.0;
 const _driftSeconds = 15.0;
 const _cruiseSpeed = 62.0;
 const _acceleration = 1.2;
-const _impactSeconds = 0.55;
+const _shortestImpactSeconds = 0.55;
+const _impactSpeed = 50.0;
 const _sinkingSeconds = 2.4;
 const _nextShipDelay = 1.0;
 
@@ -31,6 +36,7 @@ const _deckAboveWaterline = 9.0;
 
 /// Where and how to paint a ship; [sinking] runs from 0 to 1.
 typedef ShipPose = ({
+  ShipType type,
   Offset waterline,
   double scale,
   double tilt,
@@ -40,8 +46,9 @@ typedef ShipPose = ({
 
 /// A ship that drifts towards the boulder until it departs or is wrecked.
 class _Ship {
-  _Ship({required this.launchedAt});
+  _Ship({required this.type, required this.launchedAt});
 
+  final ShipType type;
   final double launchedAt;
   double? departedAt;
   double? wreckedAt;
@@ -66,7 +73,7 @@ class _Ship {
   double _waitingX(double seconds, Rect visible) {
     final elapsed = seconds - launchedAt;
     if (elapsed < _arrivalSeconds) {
-      final edge = visible.right + _sceneMargin;
+      final edge = visible.left - _sceneMargin;
       final progress = max(0.0, elapsed / _arrivalSeconds);
       return edge + (_arrivalX - edge) * Curves.easeOut.transform(progress);
     }
@@ -74,7 +81,7 @@ class _Ship {
     return _closestDriftX + (_arrivalX - _closestDriftX) * drifted;
   }
 
-  /// Steers to a lane in front of the boulder, then sails off to the left.
+  /// Steers to a lane in front of the boulder, then sails off to the right.
   ShipPose _departedPose(double seconds, double departedAt, Rect visible) {
     final elapsed = seconds - departedAt;
     final startX = _waitingX(departedAt, visible);
@@ -85,7 +92,7 @@ class _Ship {
     final turning = sin(pi * min(1, elapsed / 1.1));
     return _pose(
       Offset(
-        startX - sailed,
+        startX + sailed,
         _seaLane + (_lanePastBoulder - _seaLane) * swerve,
       ),
       scale: 1 + 0.22 * swerve,
@@ -97,8 +104,12 @@ class _Ship {
   ShipPose _wreckedPose(double seconds, double wreckedAt, Rect visible) {
     final elapsed = seconds - wreckedAt;
     final startX = _waitingX(wreckedAt, visible);
-    final approach = Curves.easeIn.transform(min(1, elapsed / _impactSeconds));
-    final sinking = ((elapsed - _impactSeconds) / _sinkingSeconds).clamp(
+    final impactSeconds = max(
+      _shortestImpactSeconds,
+      (_impactX - startX) / _impactSpeed,
+    );
+    final approach = Curves.easeIn.transform(min(1, elapsed / impactSeconds));
+    final sinking = ((elapsed - impactSeconds) / _sinkingSeconds).clamp(
       0.0,
       1.0,
     );
@@ -116,6 +127,7 @@ class _Ship {
     double sinking = 0,
     bool isSignalling = false,
   }) => (
+    type: type,
     waterline: waterline,
     scale: scale,
     tilt: tilt,
@@ -136,7 +148,8 @@ class _Ship {
 
   bool isGoneAt(double seconds, Rect visible) {
     final pose = poseAt(seconds, visible);
-    return pose.sinking == 1 || pose.waterline.dx < visible.left - _sceneMargin;
+    return pose.sinking == 1 ||
+        pose.waterline.dx > visible.right + _sceneMargin;
   }
 }
 
@@ -147,9 +160,17 @@ class Fleet {
   /// Seconds since the scene started.
   final ValueListenable<double> clock;
 
-  final List<_Ship> _ships = [_Ship(launchedAt: 0)];
+  final List<_Ship> _ships = [];
+  int _launchCount = 0;
   final List<Firework> _fireworks = [];
   int _fireworkSeed = 0;
+
+  /// Clears the sea; after a quiet moment the first ship sails in.
+  void startVoyage() {
+    _ships.clear();
+    _fireworks.clear();
+    _launchNext(clock.value + _firstShipDelay);
+  }
 
   /// The waiting ship flashes [code], passes the boulder and fires rockets.
   void welcome(String code, {required bool isMilestone}) {
@@ -157,7 +178,7 @@ class Fleet {
     final ship = _ships.last
       ..departedAt = now
       ..signalCode = code;
-    _ships.add(_Ship(launchedAt: now + _nextShipDelay));
+    _launchNext(now + _nextShipDelay);
 
     final fireworkCount = isMilestone ? _milestoneFireworkCount : 1;
     for (var index = 0; index < fireworkCount; index++) {
@@ -165,7 +186,7 @@ class Fleet {
       _fireworks.add(
         Firework(
           launchedAt: launchedAt,
-          launchSite: (visible) => ship.deckAt(launchedAt, visible),
+          deckAt: ship.deckAt,
           seed: _fireworkSeed++,
         ),
       );
@@ -176,7 +197,12 @@ class Fleet {
   void wreck() {
     final now = clock.value;
     _ships.last.wreckedAt = now;
-    _ships.add(_Ship(launchedAt: now + _impactSeconds + _nextShipDelay));
+    _launchNext(now + _shortestImpactSeconds + _nextShipDelay);
+  }
+
+  void _launchNext(double launchedAt) {
+    final type = ShipType.inTurn(_launchCount++);
+    _ships.add(_Ship(type: type, launchedAt: launchedAt));
   }
 
   List<ShipPose> visibleShips(Rect visible) {

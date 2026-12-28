@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'app_title.dart';
+import 'output/ambience.dart';
 import 'output/output_switchboard.dart';
 import 'palette.dart';
 import 'scene/scene_art.dart';
@@ -10,12 +11,9 @@ import 'station/station_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(
-    MorseApp(
-      art: await SceneArt.load(),
-      switchboard: OutputSwitchboard.forThisPlatform(),
-    ),
-  );
+  final switchboard = OutputSwitchboard.forThisPlatform();
+  Ambience(switchboard).start();
+  runApp(MorseApp(art: await SceneArt.load(), switchboard: switchboard));
 }
 
 class MorseApp extends StatelessWidget {

@@ -10,7 +10,9 @@ import 'scene_art.dart';
 import 'scene_frame.dart';
 
 /// Must match the length of `uLights` in the shader.
-const _lightCount = 5;
+const _lightCount = 6;
+
+const _dockLantern = (waterline: Offset(298, 506), strength: 0.45, width: 3.0);
 
 typedef _WaterLight = ({Offset waterline, double strength, double width});
 
@@ -45,6 +47,7 @@ class NightPainter extends CustomPainter {
       lampPosition.dx,
       lampPosition.dy,
       horizonHeight,
+      shoreHeight,
       beam.angle,
       beam.strength,
       art.sky.width.toDouble(),
@@ -80,13 +83,14 @@ class NightPainter extends CustomPainter {
       }
     }
     if (brightest == null) return ([0, 0, 0, 0], const Color(0xFF000000));
-    final position = brightest.burstPosition(frame.openSky);
+    final position = brightest.burstPosition(frame.visibleScene);
     return ([position.dx, position.dy, brightness, 0], brightest.tint);
   }
 
   List<_WaterLight> _waterLights() {
     final visible = frame.visibleScene;
     final lights = <_WaterLight>[
+      _dockLantern,
       for (final ship in fleet?.visibleShips(visible) ?? <ShipPose>[])
         (
           waterline: ship.waterline,
@@ -106,8 +110,10 @@ class NightPainter extends CustomPainter {
 
   /// The light of the visible part of [ship], or null behind a rock.
   _WaterLight? _passingLight(PassingShip ship, Rect visible) {
-    final obstacles = [islandSpan, if (fleet != null) boulderSpan];
-    final hull = ship.visibleHullAt(clock.value, visible, obstacles);
+    final hull = ship.visibleHullAt(clock.value, visible, const [
+      islandSpan,
+      boulderSpan,
+    ]);
     if (hull == null) return null;
     final visiblePart = (hull.right - hull.left) / ship.hullLength;
     return (

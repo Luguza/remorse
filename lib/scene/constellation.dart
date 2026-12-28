@@ -2,42 +2,45 @@ import 'dart:ui';
 
 import '../morse/morse_alphabet.dart';
 
-/// Size of the drawing that all scene positions refer to.
-const sceneSize = Size(412, 540);
+const sceneWidth = 412.0;
 
-const lampPosition = Offset(206, 398);
+/// Distance from the top of the letters down to the horizon.
+const horizonHeight = 481.0;
 
-const horizonHeight = 456.0;
+/// Distance down to the shore of the island, which lies before the horizon.
+const shoreHeight = 502.0;
+
+const lampPosition = Offset(206, 432);
 
 /// Star of each letter, placed so that a dash is a long line, a dot a short
 /// one, and no two lines cross.
 const Map<String, Offset> _starByLetter = {
-  'A': Offset(265, 233),
-  'B': Offset(203, 299),
-  'C': Offset(171, 138),
-  'D': Offset(155, 313),
-  'E': Offset(251, 350),
-  'F': Offset(386, 197),
-  'G': Offset(26, 183),
-  'H': Offset(377, 364),
-  'I': Offset(296, 327),
-  'J': Offset(306, 23),
-  'K': Offset(133, 171),
-  'L': Offset(253, 136),
-  'M': Offset(25, 233),
-  'N': Offset(113, 287),
-  'O': Offset(23, 351),
-  'P': Offset(381, 119),
-  'Q': Offset(35, 65),
-  'R': Offset(248, 186),
-  'S': Offset(327, 366),
-  'T': Offset(90, 332),
-  'U': Offset(341, 218),
-  'V': Offset(388, 265),
-  'W': Offset(335, 137),
-  'X': Offset(192, 201),
-  'Y': Offset(114, 55),
-  'Z': Offset(76, 190),
+  'A': Offset(235, 263),
+  'B': Offset(20, 295),
+  'C': Offset(78, 221),
+  'D': Offset(65, 304),
+  'E': Offset(245, 402),
+  'F': Offset(346, 268),
+  'G': Offset(145, 165),
+  'H': Offset(386, 353),
+  'I': Offset(295, 385),
+  'J': Offset(373, 127),
+  'K': Offset(121, 230),
+  'L': Offset(326, 213),
+  'M': Offset(179, 206),
+  'N': Offset(112, 321),
+  'O': Offset(226, 124),
+  'P': Offset(285, 119),
+  'Q': Offset(87, 72),
+  'R': Offset(289, 252),
+  'S': Offset(349, 377),
+  'T': Offset(164, 331),
+  'U': Offset(319, 303),
+  'V': Offset(390, 302),
+  'W': Offset(266, 167),
+  'X': Offset(20, 215),
+  'Y': Offset(72, 149),
+  'Z': Offset(163, 114),
 };
 
 /// Star reached by [code]; the empty code is the lamp, where every path starts.

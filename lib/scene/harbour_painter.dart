@@ -12,17 +12,16 @@ import 'fleet.dart';
 import 'passing_ships.dart';
 import 'scene_art.dart';
 import 'scene_frame.dart';
+import 'ship_type.dart';
+import 'surf.dart';
 
-const _shipSize = Size(46, 30.7);
-const _shipAnchor = Offset(23, 23);
-const _shipMastTop = Offset(-10.4, -18.4);
-const _shipFunnelTop = Offset(3.4, -16);
+const _boulderSize = Size(46, 30.2);
+const _boulderAnchor = Offset(23, 26.3);
 
-const _boulderSize = Size(35, 23);
-const _boulderAnchor = Offset(17.5, 20);
-
-/// The lamp in the image lies on [lampPosition].
-const _lighthouseArea = Rect.fromLTWH(126, 377.5, 174.5, 94.5);
+const _lighthouseSize = Size(203.6, 98.9);
+const _lampInLighthouse = Offset(94.5, 20.5);
+const _chimneyTop = Offset(241, 454);
+const _chimneySmokeScale = 0.6;
 
 /// Paints everything solid: ships, boulder, lighthouse, and the fireworks.
 class HarbourPainter extends CustomPainter {
@@ -51,29 +50,35 @@ class HarbourPainter extends CustomPainter {
     final visible = frame.visibleScene;
 
     for (final firework in fleet?.activeFireworks ?? const []) {
-      firework.paint(
-        canvas,
-        art.spark,
-        seconds: _seconds,
-        openSky: frame.openSky,
-        visible: visible,
-      );
+      firework.paint(canvas, art.spark, seconds: _seconds, visible: visible);
     }
     for (final ship in passingShips) {
       _paintPassingShip(canvas, ship, visible);
     }
-    if (fleet != null) {
-      _paintImage(
-        canvas,
-        art.boulder,
-        (boulderPosition - _boulderAnchor) & _boulderSize,
-      );
-    }
-    _paintImage(canvas, art.lighthouse, _lighthouseArea);
+    _paintImage(
+      canvas,
+      art.boulder,
+      (boulderPosition - _boulderAnchor) & _boulderSize,
+    );
+    _paintImage(
+      canvas,
+      art.lighthouse,
+      (lampPosition - _lampInLighthouse) & _lighthouseSize,
+    );
+    paintSurf(canvas, art.surf, _seconds);
+    _paintChimneySmoke(canvas);
     _paintLampGlow(canvas);
     for (final pose in fleet?.visibleShips(visible) ?? const <ShipPose>[]) {
       _paintFleetShip(canvas, pose);
     }
+  }
+
+  void _paintChimneySmoke(Canvas canvas) {
+    canvas.save();
+    canvas.translate(_chimneyTop.dx, _chimneyTop.dy);
+    canvas.scale(_chimneySmokeScale);
+    _paintSmoke(canvas, Offset.zero);
+    canvas.restore();
   }
 
   void _paintLampGlow(Canvas canvas) {
@@ -96,9 +101,10 @@ class HarbourPainter extends CustomPainter {
       ship.scale,
       phase: ship.start * 9,
     );
-    if (!ship.sailsLeft) canvas.scale(-1, 1);
-    _paintSmoke(canvas);
-    _paintHull(canvas, brightness: 0.8);
+    if (!ship.sailsLeft) _turnRight(canvas);
+    final type = ship.typeAt(_seconds);
+    _paintSmoke(canvas, type.funnel);
+    _paintHull(canvas, type, brightness: 0.8);
     canvas.restore();
   }
 
@@ -106,7 +112,8 @@ class HarbourPainter extends CustomPainter {
     final isAfloat = pose.sinking == 0;
     canvas.save();
     _moveToShip(canvas, pose.waterline, pose.scale, phase: 0);
-    if (isAfloat) _paintSmoke(canvas);
+    _turnRight(canvas);
+    if (isAfloat) _paintSmoke(canvas, pose.type.funnel);
 
     canvas.save();
     canvas.clipRect(const Rect.fromLTRB(-60, -60, 60, 1.5));
@@ -115,11 +122,12 @@ class HarbourPainter extends CustomPainter {
     final flickering = sin(_seconds * 37) > -0.2 ? 1.0 : 0.35;
     _paintHull(
       canvas,
+      pose.type,
       brightness: isAfloat ? 1 : flickering * (1 - 0.8 * pose.sinking),
     );
     if (pose.isSignalling) {
-      paintGlow(canvas, art.spark, _shipMastTop, 26, lampLight);
-      paintGlow(canvas, art.spark, _shipMastTop, 9, lampCore);
+      paintGlow(canvas, art.spark, pose.type.signalLamp, 26, lampLight);
+      paintGlow(canvas, art.spark, pose.type.signalLamp, 9, lampCore);
     }
     canvas.restore();
 
@@ -142,21 +150,25 @@ class HarbourPainter extends CustomPainter {
     canvas.scale(scale);
   }
 
-  void _paintHull(Canvas canvas, {required double brightness}) {
+  /// Mirrors a ship, because all of them are drawn sailing left.
+  void _turnRight(Canvas canvas) => canvas.scale(-1, 1);
+
+  void _paintHull(Canvas canvas, ShipType type, {required double brightness}) {
     canvas.save();
     canvas.clipRect(const Rect.fromLTRB(-60, -60, 60, 40));
     canvas.rotate(0.022 * sin(_seconds * 1.05));
     _paintImage(
       canvas,
-      art.ship,
-      Offset.zero - _shipAnchor & _shipSize,
+      art.ships[type]!,
+      Offset.zero - type.anchor & type.size,
       brightness: brightness,
-      visibleHeight: _shipAnchor.dy + 1,
+      visibleHeight: type.anchor.dy + 1,
     );
     canvas.restore();
   }
 
-  void _paintSmoke(Canvas canvas) {
+  void _paintSmoke(Canvas canvas, Offset? chimney) {
+    if (chimney == null) return;
     const puffCount = 7;
     for (var index = 0; index < puffCount; index++) {
       final age = (_seconds * 0.22 + index / puffCount) % 1;
@@ -167,7 +179,7 @@ class HarbourPainter extends CustomPainter {
       canvas.drawImageRect(
         art.spark,
         Offset.zero & _imageSize(art.spark),
-        Rect.fromCircle(center: _shipFunnelTop + drift, radius: 2.5 + 7 * age),
+        Rect.fromCircle(center: chimney + drift, radius: 2.5 + 7 * age),
         Paint()
           ..colorFilter = ColorFilter.mode(
             textDim.withValues(alpha: 0.42 * (1 - age) * min(1, age * 8)),

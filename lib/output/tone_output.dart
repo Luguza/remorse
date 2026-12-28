@@ -1,6 +1,7 @@
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 import 'key_output.dart';
+import 'sound_engine.dart';
 
 const _toneFrequencyHertz = 650.0;
 const _toneVolume = 0.5;
@@ -27,8 +28,7 @@ class ToneOutput implements KeyOutput {
 }
 
 Future<SoundHandle> _startSilentVoice() async {
-  final engine = SoLoud.instance;
-  await engine.init();
+  final engine = await soundEngine;
   final sineWave = await engine.loadWaveform(WaveForm.sin, false, 1, 0);
   engine.setWaveformFreq(sineWave, _toneFrequencyHertz);
   return engine.play(sineWave, volume: 0, looping: true);

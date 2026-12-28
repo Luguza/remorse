@@ -11,8 +11,8 @@ import 'scene_art.dart';
 import 'scene_frame.dart';
 
 const _gapAroundLetter = 13.0;
-const _signalThickness = 7.0;
-const _dashMarkLength = 42.0;
+const _signalThickness = 5.0;
+const _dashMarkLength = 40.0;
 const _letterRingRadius = 20.0;
 const _lampRingRadius = 27.0;
 
@@ -48,26 +48,6 @@ class ConstellationPainter extends CustomPainter {
       _paintLetter(canvas, code, _stateOf(code));
     }
     _paintTimer(canvas);
-    _paintLegend(canvas, 'HOLD', const Offset(84, 500), isDash: true);
-    _paintLegend(canvas, 'TAP', const Offset(328, 500), isDash: false);
-  }
-
-  void _paintLegend(
-    Canvas canvas,
-    String action,
-    Offset centre, {
-    required bool isDash,
-  }) {
-    _paintSignal(
-      canvas,
-      centre,
-      0,
-      isDash: isDash,
-      color: textWhite,
-      glowColor: textWhite,
-      glow: 0.3,
-    );
-    _paintText(canvas, action, centre + const Offset(0, 18), 13, letterBlue);
   }
 
   _StarState _stateOf(String code) {
@@ -90,7 +70,7 @@ class ConstellationPainter extends CustomPainter {
     final start = from + direction * gapAtStart;
     final end = to - direction * _gapAroundLetter;
     final (threadColor, signalColor, glow) = switch (state) {
-      _StarState.resting => (letterBlue, letterBlue, 0.4),
+      _StarState.resting => (letterBlue, letterBlue, 0.25),
       _StarState.faded => (lineFaint, lineBlue, 0.0),
       _StarState.reachable => (starWhite, starWhite, 0.45),
       _StarState.lit => (lampLight, lampCore, 1.0),
@@ -172,7 +152,7 @@ class ConstellationPainter extends CustomPainter {
           glowColor.withValues(alpha: min(1, glow + 0.2)),
         );
       }
-      canvas.drawCircle(Offset.zero, 4.5, Paint()..color = color);
+      canvas.drawCircle(Offset.zero, 4, Paint()..color = color);
     }
     canvas.restore();
   }
@@ -186,10 +166,10 @@ class ConstellationPainter extends CustomPainter {
 
   void _paintLetter(Canvas canvas, String code, _StarState state) {
     final (color, fontSize) = switch (state) {
-      _StarState.resting => (textWhite, 21.0),
-      _StarState.faded => (textDim, 21.0),
-      _StarState.reachable => (starWhite, 25.0),
-      _StarState.lit => (lampLight, 25.0),
+      _StarState.resting => (textWhite, 20.0),
+      _StarState.faded => (textDim, 20.0),
+      _StarState.reachable => (starWhite, 24.0),
+      _StarState.lit => (lampLight, 24.0),
     };
     _paintText(
       canvas,
