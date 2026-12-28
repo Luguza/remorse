@@ -1,17 +1,45 @@
 # A Lighthouse's Remorse & Other Shipwrecks
 
-A new Flutter project.
+Learn Morse code as the keeper of a lighthouse.
 
-## Getting Started
+**[Play it in your browser](https://luguza.github.io/remorse/)**
 
-This project is a starting point for a Flutter application.
+<img src="preview/practice.gif" width="300" alt="Keying the letter R lights its path through the stars; a ship passes the rock and fires a rocket">
 
-A few resources to get you started if this is your first Flutter project:
+The stars above the lighthouse are a Morse tree. Each dot or dash leads from one
+letter to the next, and the beam follows while you key.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## How to play
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Press anywhere below the header, or use the space bar. A short press is a dot,
+a long press is a dash, and a pause ends the letter.
+
+- **Free:** key whatever you like and read it at the top.
+- **Letters** and **Words:** key what is asked. A correct letter guides the ship
+  past the rock. A mistake sinks it, and the stars show you the right path.
+
+Stuck? Tap the letter you are asked for to see its code.
+
+The Android version can also key with vibration and the flashlight.
+
+## Build it
+
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 or later.
+
+```sh
+flutter run -d chrome                 # try it in the browser
+flutter build apk --release           # Android app
+flutter test                          # tests
+```
+
+The first build takes several minutes, because it compiles the sound library.
+
+## How it is made
+
+The sky and the sea are a fragment shader, [`night.frag`](shaders/night.frag).
+The Python scripts in [`art/`](art) render the rocks, the waves and the night
+sky, and they also compose the lullaby and the sound of the sea. The lullaby is
+tuned to the Morse tone, so your keying always fits the music.
+
+The font is [IBM Plex Mono](https://github.com/IBM/plex), under the
+[SIL Open Font License](assets/fonts/OFL.txt).
