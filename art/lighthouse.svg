@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 130" width="240" height="130">
+  <defs>
+    <linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#8fa3c8"/><stop offset=".16" stop-color="#66769a"/><stop offset=".55" stop-color="#3a4564"/><stop offset="1" stop-color="#161c30"/></linearGradient>
+    <linearGradient id="band" x1="0" x2="1"><stop offset="0" stop-color="#a8556055"/><stop offset="0" stop-color="#96505f"/><stop offset=".2" stop-color="#743641"/><stop offset=".6" stop-color="#46202c"/><stop offset="1" stop-color="#1c0e18"/></linearGradient>
+    <linearGradient id="iron" x1="0" x2="1"><stop offset="0" stop-color="#5f6f92"/><stop offset=".3" stop-color="#252d45"/><stop offset="1" stop-color="#090c17"/></linearGradient>
+    <linearGradient id="lampSpill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf7d" stop-opacity=".75"/><stop offset=".35" stop-color="#ffb95c" stop-opacity=".16"/><stop offset="1" stop-color="#ffb95c" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glass"><stop offset="0" stop-color="#fffdf0"/><stop offset=".45" stop-color="#ffe9ad"/><stop offset="1" stop-color="#f3ab4c"/></radialGradient>
+    <radialGradient id="pane"><stop offset="0" stop-color="#ffe7a6"/><stop offset="1" stop-color="#e88f35"/></radialGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5776"/><stop offset="1" stop-color="#171d30"/></linearGradient>
+    <linearGradient id="grassFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#41584f"/><stop offset="1" stop-color="#131d26"/></linearGradient>
+    <filter id="rock" x="-10%" y="-20%" width="120%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".09 .13" numOctaves="5" seed="8" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feDiffuseLighting in="n" surfaceScale="7" diffuseConstant="1.05" lighting-color="#8195bd" result="lit"><feDistantLight azimuth="222" elevation="38"/></feDiffuseLighting><feComponentTransfer result="soft"><feFuncR type="linear" slope=".72" intercept=".17"/><feFuncG type="linear" slope=".72" intercept=".19"/><feFuncB type="linear" slope=".72" intercept=".26"/></feComponentTransfer><feComposite in="soft" in2="shape" operator="in" result="tex"/>
+      <feBlend in="tex" in2="shape" mode="multiply"/>
+    </filter>
+    <filter id="rough" x="-10%" y="-40%" width="120%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".25 .5" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7 .35" numOctaves="3" seed="5" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .05  0 0 0 0 .07  0 0 0 0 .14  0 0 0 1.5 -.62" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gg"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gg"/></feMerge></filter>
+    <filter id="soft1"><feGaussianBlur stdDeviation="1"/></filter><filter id="soft3" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <clipPath id="towerClip"><path d="M100.5 42 L119.500 42 Q121.500 66 125.500 91 L94.500 91 Q98.500 66 100.500 42Z"/></clipPath>
+  </defs>
+
+  <!-- rock behind -->
+  <g filter="url(#rock)">
+    <path fill="#8390ac" d="M14 107 L22 101 L31 100 L39 93 L52 92 L60 86 L74 85 L84 80 L104 82 L128 81 L150 82 L165 85 L176 84 L186 91 L199 93 L207 100 L219 102 L228 107 Z"/>
+  </g>
+  <!-- grass crown -->
+  <path filter="url(#rough)" fill="url(#grassFade)" d="M54 92 Q66 85 78 85 Q92 80 112 81 Q140 79 164 84 Q178 84 188 92 Q170 90 150 91 Q110 88 84 92 Q68 92 54 92Z"/>
+  <path filter="url(#rough)" fill="none" stroke="#7f9a8a" stroke-width=".7" opacity=".6" d="M56 91 Q68 85 80 84.500 Q92 80 112 80.500"/>
+
+  <!-- cottage -->
+  <g>
+    <path fill="#465270" d="M138 74 L166 74 L166 88 L138 88Z"/><path fill="#1d2438" d="M156 74 L166 74 L166 88 L156 88Z" opacity=".75"/>
+    <path fill="url(#roof)" d="M134.500 75 L141 65 L163 65 L169.500 75Z"/><path stroke="#8b9cc2" stroke-width=".6" fill="none" d="M135 74.600 L141.200 65.200 L163 65.200"/>
+    <g stroke="#0d1222" stroke-width=".35" opacity=".6"><path d="M139.500 67.500H164.600M137.800 70H166.300M136.200 72.500H168"/></g>
+    <path fill="#2c3550" d="M156 59.500h4.200v7h-4.200z"/><path fill="#566488" d="M155.300 58.800h5.600v1.500h-5.600z"/>
+    <g fill="#ffb450" filter="url(#soft3)" opacity=".8"><rect x="141" y="77" width="6" height="6"/><rect x="157" y="77" width="6" height="6"/></g>
+    <g fill="url(#pane)"><rect x="141.500" y="77.300" width="5" height="5"/><rect x="157" y="77.300" width="5" height="5"/></g>
+    <g stroke="#3b2a22" stroke-width=".5"><path d="M144 77.300v5M141.500 79.800h5M159.500 77.300v5M157 79.800h5"/></g>
+    <path fill="#1a1522" d="M149.700 78.500 h4.300 v9.500 h-4.300z"/>
+  </g>
+  <!-- tower -->
+  <g clip-path="url(#towerClip)">
+    <g filter="url(#grain)">
+      <rect x="90" y="40" width="40" height="54" fill="url(#wall)"/>
+      <path fill="url(#band)" d="M90 51 Q110 54 130 51 V61.500 Q110 65 90 61.500Z"/><path fill="url(#band)" d="M90 73 Q110 76.500 130 73 V83.500 Q110 87.500 90 83.500Z"/>
+    </g>
+    <rect x="90" y="40" width="40" height="30" fill="url(#lampSpill)"/>
+    <path d="M95 91 Q98.800 66 101 42" stroke="#c4d3f0" stroke-width=".9" fill="none" opacity=".75" filter="url(#soft1)"/>
+  </g>
+  <g fill="#ffb450" filter="url(#soft3)" opacity=".7"><rect x="107" y="55" width="4" height="6"/><rect x="108" y="66" width="4" height="6"/></g>
+  <path fill="url(#pane)" stroke="#11172a" stroke-width=".6" d="M107.500 60.500v-3.200a1.900 1.900 0 0 1 3.800 0v3.200zM108.300 71v-3.200a1.900 1.900 0 0 1 3.800 0v3.200z"/>
+  <path fill="#120d18" stroke="#59698e" stroke-width=".5" d="M106.500 91v-6.500a3.300 3.300 0 0 1 6.600 0V91z"/>
+  <!-- gallery -->
+  <path fill="url(#iron)" d="M99.500 43 L97 39.500 H123 L120.500 43Z"/><rect x="95.500" y="37.900" width="29" height="1.900" rx=".6" fill="url(#iron)"/>
+  <path stroke="#ffd593" stroke-width=".5" opacity=".85" d="M96 37.900H124"/>
+  <g stroke="#1a2136" stroke-width=".55"><path d="M96.300 38v-5.200M99.700 38v-5.200M120.300 38v-5.200M123.700 38v-5.200M96 32.900H100.500M119.500 32.900H124M96 35.400H100.500M119.500 35.400H124"/></g>
+  <!-- lantern -->
+  <rect x="101" y="19" width="18" height="19" fill="url(#glass)"/>
+  <g stroke="#2a2130" stroke-width=".7" fill="none"><path d="M101.300 19v19M105.600 19v19M114.400 19v19M118.700 19v19M101 25.300h18M101 31.700h18"/></g>
+  <path fill="url(#iron)" d="M99 19.600 Q100 12.500 110 10.200 Q120 12.500 121 19.600Z"/><path d="M99.600 19 Q101 13 110 10.600" stroke="#a9bbdf" stroke-width=".6" fill="none"/>
+  <rect x="98.200" y="18.900" width="23.600" height="1.500" rx=".7" fill="url(#iron)"/><circle cx="110" cy="9.200" r="1.500" fill="#3c4866"/><path d="M110 8V3" stroke="#4a5778" stroke-width=".5"/><path d="M106 4.200 L113 3.200 L115 4.300 L112.500 5 Z" fill="#4a5778"/>
+
+  <!-- front rocks -->
+  <g filter="url(#rock)"><path fill="#5d6984" d="M8 110 L20 103 L33 104 L42 97 L56 99 L66 94 L80 97 L92 93 L104 97 L118 95 L132 98 L146 94 L160 98 L174 95 L186 101 L200 100 L212 105 L232 110 Z"/></g>
+  <path filter="url(#rough)" fill="none" stroke="#c9d9f2" stroke-width="1.200" opacity=".5" d="M14 108.500 Q40 106 70 108.500 T130 108.500 T190 108.500 T228 108.500"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" width="120" height="80">
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5a80"/><stop offset=".25" stop-color="#27314d"/><stop offset="1" stop-color="#0a0e1b"/></linearGradient>
+    <linearGradient id="house" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93a4c8"/><stop offset="1" stop-color="#4c597b"/></linearGradient>
+    <linearGradient id="funnel" x1="0" x2="1"><stop offset="0" stop-color="#b0626a"/><stop offset=".4" stop-color="#7a3540"/><stop offset="1" stop-color="#2d1420"/></linearGradient>
+    <radialGradient id="pane"><stop offset="0" stop-color="#fff1c0"/><stop offset="1" stop-color="#f0a045"/></radialGradient>
+    <filter id="g2" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.400"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".5 .25" numOctaves="3" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .03  0 0 0 0 .05  0 0 0 0 .1  0 0 0 1.400 -.6" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gg"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gg"/></feMerge></filter>
+  </defs>
+  <g stroke="#6d7da3" stroke-width=".45" fill="none" opacity=".8"><path d="M33 14 L8 44M33 14 L58 36M88 24 L111 45M88 24 L68 36"/></g>
+  <path d="M33 12V46M88 22V47" stroke="#36415f" stroke-width="1.300"/><path d="M33 12V46" stroke="#93a4c8" stroke-width=".35" transform="translate(-.5)"/>
+  <g filter="url(#grain)">
+    <path fill="url(#funnel)" d="M64 20 L74 21 L73.500 38 L62.500 38Z"/><path fill="#d5dcea" opacity=".75" d="M63.600 25 L73.900 25.800 L73.800 29 L63.300 28.400Z"/><path fill="#10131f" d="M63.700 18.800 h10.800 v2.600 h-10.800z"/>
+    <path fill="url(#house)" d="M41 37 H80 V47 H41Z"/><path fill="url(#house)" d="M42 27 H58.500 L59.500 37 H41Z"/>
+    <path fill="#c4d1ea" d="M39.500 36.400H82v1.300H39.500zM40 26h20.500v1.300H40z"/>
+    <path fill="url(#hull)" d="M5 43 Q22 47.500 50 48 Q88 48.500 115 43.500 Q114 55 106 66 H20 Q9 57 5 43Z"/>
+  </g>
+  <path fill="none" stroke="#a6b7dc" stroke-width=".9" d="M5 43 Q22 47.500 50 48 Q88 48.500 115 43.500"/><path fill="#6b2c37" opacity=".75" d="M15.500 60.500 H109.500 L106 66 H20Z"/>
+  <g fill="#ffb14c" filter="url(#g2)" opacity=".95"><rect x="42" y="29" width="16" height="5"/><circle cx="46" cy="42" r="2.800"/><circle cx="54" cy="42" r="2.800"/><circle cx="62" cy="42" r="2.800"/><circle cx="70" cy="42" r="2.800"/><circle cx="77" cy="42" r="2.800"/><circle cx="26" cy="53" r="2"/><circle cx="36" cy="54" r="2"/><circle cx="88" cy="54" r="2"/><circle cx="98" cy="53" r="2"/></g>
+  <g fill="url(#pane)"><path d="M43.200 29.300h3.500v4.300h-3.700zM48 29.300h3.500v4.300H48zM52.800 29.300h3.500l.3 4.300h-3.800z"/><rect x="44.300" y="40" width="3.400" height="4" rx=".8"/><rect x="52.300" y="40" width="3.400" height="4" rx=".8"/><rect x="60.300" y="40" width="3.400" height="4" rx=".8"/><rect x="68.300" y="40" width="3.400" height="4" rx=".8"/><rect x="75.300" y="40" width="3.400" height="4" rx=".8"/><circle cx="26" cy="53" r="1.300"/><circle cx="36" cy="54" r="1.300"/><circle cx="88" cy="54" r="1.300"/><circle cx="98" cy="53" r="1.300"/></g>
+  <g stroke="#8ea0c6" stroke-width=".4"><path d="M10 40.500 Q24 44 39 44.500M82 44 Q98 43.500 112 40.500"/><path d="M12 41v3.500M18 42v3.500M24 43v3.500M30 43.600v3.500M88 43.600v4M95 43v4M102 42v4M108 41v4"/></g>
+  <g transform="translate(20 50)" stroke="#6b7a9d" stroke-width=".7" fill="none"><path d="M0 0v5M-2 3.500q2 3 4 0"/></g>
+</svg>
